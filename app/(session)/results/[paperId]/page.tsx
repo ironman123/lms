@@ -5,6 +5,9 @@ import Link from "next/link";
 import { CheckCircle2, XCircle, Clock, BarChart3 } from "lucide-react";
 import { requireAuth } from "@/lib/auth";
 import { Prisma } from "@prisma/client";
+import AiTutorProvider from "@/components/ai/AiTutorProvider";
+import AskAiButton from "@/components/ai/AskAiButton";
+import { readableAnswer } from "@/components/ai/tutorPrompt";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -108,6 +111,7 @@ export default async function ResultsPage({
             : 0;
 
     return (
+        <AiTutorProvider>
         <div className="min-h-screen bg-slate-50 py-12">
             <div className="max-w-3xl mx-auto px-4 space-y-6">
 
@@ -237,6 +241,27 @@ export default async function ResultsPage({
                                                 {q.explanation}
                                             </p>
                                         )}
+
+                                        {!isCorrect && (() => {
+                                            const optionTexts = ((q.options as OptionJSON[] | null) ?? []).map((o) => o.text);
+                                            return (
+                                                <AskAiButton
+                                                    question={{
+                                                        number: i + 1,
+                                                        content: q.content,
+                                                        type: q.type,
+                                                        options: optionTexts,
+                                                        studentAnswer: readableAnswer(q.type, interaction.selectedAnswer, optionTexts),
+                                                        correctAnswer: getCorrectAnswerText(
+                                                            q.type, q.options, q.correctOptions, q.exactAnswer,
+                                                            q.answerMin, q.answerMax, q.modelAnswer
+                                                        ),
+                                                        explanation: q.explanation,
+                                                        examName: exam?.name,
+                                                    }}
+                                                />
+                                            );
+                                        })()}
                                     </div>
 
                                     <span className="text-[10px] font-bold text-slate-400 shrink-0">
@@ -267,5 +292,6 @@ export default async function ResultsPage({
                 </div>
             </div>
         </div>
+        </AiTutorProvider>
     );
 }
