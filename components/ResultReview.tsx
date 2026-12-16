@@ -21,6 +21,7 @@ import type {
 import type { ResultGrade } from "@/lib/exam-results";
 import ReportIssueDialog from "@/components/ReportIssueDialog";
 import { confidenceBand } from "@/lib/confidence-calibration";
+import AskAiButton from "@/components/ai/AskAiButton";
 
 type Filter = "ALL" | ResultGrade | "FLAGGED";
 
@@ -89,10 +90,12 @@ function ReviewCard({
     item,
     sessionId,
     existingReportId,
+    examName,
 }: {
     item: ResultReviewItem;
     sessionId: string;
     existingReportId: string | null;
+    examName?: string;
 }) {
     const config = gradeConfig[item.grade];
     const Icon = config.icon;
@@ -361,6 +364,27 @@ function ReviewCard({
                     )}
                 </div>
             )}
+
+            {item.grade !== "CORRECT" &&
+                item.unavailableReason !== "CANCELLED" &&
+                item.unavailableReason !== "LEGACY_RESULT_UNRECOVERABLE" && (
+                <div className="border-t border-border px-4 pb-4 sm:px-6">
+                    <AskAiButton
+                        question={{
+                            number: item.position + 1,
+                            content: item.question.content,
+                            type: item.question.type,
+                            options: item.options.map((option) => option.text),
+                            studentAnswer: item.selectedAnswer
+                                ? item.selectedAnswerText
+                                : null,
+                            correctAnswer: item.correctAnswerText || null,
+                            explanation: item.question.explanation ?? null,
+                            examName,
+                        }}
+                    />
+                </div>
+            )}
         </article>
     );
 }
@@ -369,10 +393,12 @@ export default function ResultReview({
     items,
     sessionId,
     reportIdsByQuestion,
+    examName,
 }: {
     items: ResultReviewItem[];
     sessionId: string;
     reportIdsByQuestion: Record<string, string>;
+    examName?: string;
 }) {
     const [filter, setFilter] = useState<Filter>("ALL");
     const [visibleCount, setVisibleCount] = useState(20);
@@ -464,6 +490,7 @@ export default function ResultReview({
                     key={item.id}
                     item={item}
                     sessionId={sessionId}
+                    examName={examName}
                     existingReportId={
                         reportIdsByQuestion[item.questionId] ?? null
                     }

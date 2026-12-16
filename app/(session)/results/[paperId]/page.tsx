@@ -11,6 +11,7 @@ import {
     XCircle,
 } from "lucide-react";
 import ResultReview from "@/components/ResultReview";
+import AiTutorProvider from "@/components/ai/AiTutorProvider";
 import { loadCompletedResult } from "@/lib/result-loader";
 import { formatResultDuration } from "@/lib/exam-results";
 
@@ -272,11 +273,14 @@ export default async function ResultsPage({
                 </section>
 
                 <div className="mt-10">
-                    <ResultReview
-                        items={result.review}
-                        sessionId={result.sessionId}
-                        reportIdsByQuestion={result.reportIdsByQuestion}
-                    />
+                    <AiTutorProvider>
+                        <ResultReview
+                            items={result.review}
+                            sessionId={result.sessionId}
+                            reportIdsByQuestion={result.reportIdsByQuestion}
+                            examName={result.exam?.name}
+                        />
+                    </AiTutorProvider>
                 </div>
 
                 <footer className="mt-8 flex flex-col gap-3 border-t border-border pt-6 sm:flex-row">
