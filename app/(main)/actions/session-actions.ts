@@ -48,14 +48,16 @@ export async function createExamSession(
     const now = new Date();
 
     // Clear expired attempts first so the partial unique index can safely
-    // permit a new resumable session for this user/paper/mode.
+    // permit a new resumable session for this user/paper/mode. An ACTIVE row
+    // with no expiry (written by a pre-lifecycle build) can never be resumed,
+    // so it is expired too instead of blocking every new attempt.
     await prisma.testSession.updateMany({
         where: {
             userId: user.id,
             paperId,
             mode,
             status: SessionStatus.ACTIVE,
-            expiresAt: { lte: now },
+            OR: [{ expiresAt: { lte: now } }, { expiresAt: null }],
         },
         data: { status: SessionStatus.EXPIRED },
     });
